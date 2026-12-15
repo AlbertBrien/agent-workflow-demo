@@ -192,9 +192,11 @@ test('400 — champ inconnu dans le corps', async () => {
     }, secret);
     assert.strictEqual(res.status, 400);
     assert.strictEqual(res.body.error, 'unknown_fields');
-    assert.ok(res.body.fields.includes('injectMe'));
-    // Must NOT echo the value
-    assert.ok(!JSON.stringify(res.body).includes('malicious'));
+    assert.strictEqual(res.body.count, 1, 'count doit être 1');
+    // Must NOT echo the field name or value
+    const bodyStr = JSON.stringify(res.body);
+    assert.ok(!bodyStr.includes('injectMe'), 'le nom du champ ne doit pas apparaître');
+    assert.ok(!bodyStr.includes('malicious'), 'la valeur ne doit pas apparaître');
   });
 });
 
@@ -318,4 +320,96 @@ test('les erreurs ne répètent pas les valeurs reçues', async () => {
     assert.strictEqual(res.status, 400);
     assert.ok(!JSON.stringify(res.body).includes('VALEUR_SENSIBLE'));
   });
+});
+
+// SECURITY Finding 1: unknown_fields response must contain count, never field names
+test('SEC — unknown_fields: réponse contient count, pas les noms de champs', async () => {
+  const secret = makeSecret();
+  await withServer(secret, async (port) => {
+    const res = await validPost(port, {
+      budget: 500000,
+      timelineDays: 30,
+      preapproved: true,
+      callerChosenField: 'hostile-value',
+      anotherField: 'another-hostile',
+    }, secret);
+    assert.strictEqual(res.status, 400);
+    assert.strictEqual(res.body.error, 'unknown_fields');
+    // Must have count, not fields array with names
+    assert.strictEqual(res.body.count, 2, 'count doit être 2');
+    assert.ok(!Object.prototype.hasOwnProperty.call(res.body, 'fields'), 'fields ne doit pas exister dans la réponse');
+    // Must NOT echo caller-chosen field names
+    const bodyStr = JSON.stringify(res.body);
+    assert.ok(!bodyStr.includes('callerChosenField'), 'le nom de champ choisi par l\'appelant ne doit pas apparaître');
+    assert.ok(!bodyStr.includes('anotherField'), 'le nom de champ choisi par l\'appelant ne doit pas apparaître');
+  });
+});
+
+// SECURITY Finding 1: unknown_fields log must contain count, never field names
+test('SEC — unknown_fields: journaux contiennent count, pas les noms de champs', async () => {
+  const secret = makeSecret();
+  const logs = [];
+  const server = createServer({ secret, log: (msg) => logs.push(msg) });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  try {
+    await validPost(port, {
+      budget: 500000,
+      timelineDays: 30,
+      preapproved: true,
+      sensitiveFieldName: 'hostile',
+    }, secret);
+    const allLogs = logs.join('\n');
+    assert.ok(!allLogs.includes('sensitiveFieldName'), 'le nom de champ ne doit pas apparaître dans les journaux');
+    assert.ok(allLogs.includes('count=1'), 'les journaux doivent contenir count=1');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+// SECURITY Finding 2: logs must NOT contain caller-chosen URL paths
+test('SEC — 404: le chemin URL choisi par l\'appelant n\'apparaît pas dans les journaux', async () => {
+  const secret = makeSecret();
+  const logs = [];
+  const server = createServer({ secret, log: (msg) => logs.push(msg) });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  try {
+    const bodyStr = '{}';
+    await post(port, '/pii-in-path/user@example.com', {
+      'Content-Type': 'application/json',
+      'X-Hub-Signature-256': sign(bodyStr, secret),
+    }, bodyStr);
+    const allLogs = logs.join('\n');
+    assert.ok(!allLogs.includes('user@example.com'), 'le chemin URL ne doit pas apparaître dans les journaux');
+    assert.ok(!allLogs.includes('/pii-in-path'), 'le chemin URL ne doit pas apparaître dans les journaux');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+// SECURITY Finding 2: logs must NOT contain caller-chosen URL paths on 405
+test('SEC — 405: le chemin URL choisi par l\'appelant n\'apparaît pas dans les journaux', async () => {
+  const secret = makeSecret();
+  const logs = [];
+  const server = createServer({ secret, log: (msg) => logs.push(msg) });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  try {
+    await new Promise((resolve, reject) => {
+      const req = http.request(
+        { host: '127.0.0.1', port, method: 'DELETE', path: '/webhooks/leads' },
+        (r) => { r.resume(); r.on('end', resolve); }
+      );
+      req.on('error', reject);
+      req.end();
+    });
+    const allLogs = logs.join('\n');
+    // The URL /webhooks/leads is known, but method is caller-chosen — however the
+    // concern here is about the url variable being in the log format string.
+    // Verify the log does not contain the url (/webhooks/leads in this case).
+    assert.ok(!allLogs.includes('/webhooks/leads'), 'le chemin URL ne doit pas apparaître dans le journal 405');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });

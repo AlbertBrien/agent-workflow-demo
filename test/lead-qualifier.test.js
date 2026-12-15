@@ -138,12 +138,24 @@ test('throw si budget est une chaîne', () => {
   );
 });
 
-test('throw si champ inconnu présent', () => {
+test('throw si champ inconnu présent — code unknown_fields', () => {
   assert.throws(
     () => scoreLead({ budget: 500000, timelineDays: 30, preapproved: false, injectMe: 'x' }),
     (err) => {
       assert.strictEqual(err.code, 'unknown_fields');
-      assert.ok(err.fields.includes('injectMe'));
+      return true;
+    }
+  );
+});
+
+// SECURITY: unknown_fields must report count only, never the caller-chosen names
+test('SEC — unknown_fields: count fourni, noms de champs non exposés', () => {
+  assert.throws(
+    () => scoreLead({ budget: 500000, timelineDays: 30, preapproved: false, evilField: 'x', anotherEvil: 'y' }),
+    (err) => {
+      assert.strictEqual(err.code, 'unknown_fields');
+      assert.strictEqual(err.count, 2, 'count doit être 2');
+      assert.ok(!Object.prototype.hasOwnProperty.call(err, 'fields'), 'la propriété fields ne doit pas exister');
       return true;
     }
   );

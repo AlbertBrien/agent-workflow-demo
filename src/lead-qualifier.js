@@ -15,10 +15,10 @@ function scoreLead(lead) {
     throw { code: 'invalid_body', fields: [] };
   }
 
-  // Unknown fields check.
-  const unknownFields = Object.keys(lead).filter((k) => !ALLOWED_FIELDS.has(k));
-  if (unknownFields.length > 0) {
-    throw { code: 'unknown_fields', fields: unknownFields };
+  // Unknown fields check — report count only, never the caller-chosen names.
+  const unknownCount = Object.keys(lead).filter((k) => !ALLOWED_FIELDS.has(k)).length;
+  if (unknownCount > 0) {
+    throw { code: 'unknown_fields', count: unknownCount };
   }
 
   const errors = [];

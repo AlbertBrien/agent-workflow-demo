@@ -28,8 +28,14 @@ function createServer({ secret, log }) {
   return server;
 }
 
-function sendError(res, status, code, fields) {
-  const body = JSON.stringify({ error: code, fields: fields || [] });
+function sendError(res, status, code, extra) {
+  // extra is either an array of known field names (from allowlist) or a count number.
+  let body;
+  if (typeof extra === 'number') {
+    body = JSON.stringify({ error: code, count: extra });
+  } else {
+    body = JSON.stringify({ error: code, fields: extra || [] });
+  }
   res.writeHead(status, {
     'Content-Type': 'application/json',
     'Content-Length': Buffer.byteLength(body),
@@ -51,13 +57,13 @@ function handleRequest(req, res, secret, log) {
 
   // Route: wrong path.
   if (url !== WEBHOOK_PATH) {
-    log(`[webhook] 404 ${req.method} ${url}`);
+    log(`[webhook] 404 ${req.method}`);
     return sendError(res, 404, 'not_found', []);
   }
 
   // Route: wrong method.
   if (req.method !== 'POST') {
-    log(`[webhook] 405 ${req.method} ${url}`);
+    log(`[webhook] 405 ${req.method}`);
     res.setHeader('Allow', 'POST');
     return sendError(res, 405, 'method_not_allowed', []);
   }
@@ -147,6 +153,11 @@ function handleRequest(req, res, secret, log) {
       result = scoreLead(parsed);
     } catch (err) {
       const code = (err && err.code) || 'invalid_fields';
+      if (code === 'unknown_fields') {
+        const count = (err && typeof err.count === 'number') ? err.count : 0;
+        log(`[webhook] 400 unknown_fields count=${count}`);
+        return sendError(res, 400, code, count);
+      }
       const fields = (err && Array.isArray(err.fields)) ? err.fields : [];
       log(`[webhook] 400 ${code} fields=[${fields.join(',')}]`);
       return sendError(res, 400, code, fields);
