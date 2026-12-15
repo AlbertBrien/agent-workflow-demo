@@ -7,7 +7,7 @@
 ## Vérifications (commit : `_______`)
 | Agent | Verdict | Résumé |
 |---|---|---|
-| Verity (critères d'acceptation) | | |
+| Verifier (critères d'acceptation) | | |
 | Reviewer (code) | | |
 | Security | | |
 

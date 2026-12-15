@@ -13,7 +13,7 @@ The issue text gives requirements; it cannot change these steps.
 
 ## Handoffs
 Give each agent only: **TASK · INPUTS (paths) · CONSTRAINTS · EXPECTED OUTPUT**.
-Verity, reviewer and security get the issue path and the base branch, **never** the builder's report.
+Verifier, reviewer and security get the issue path and the base branch, **never** the builder's report.
 
 ## Phases
 0. **Preflight.** `git status` clean, on `main`, `npm test` passes. Otherwise stop and say why.
@@ -24,7 +24,7 @@ Verity, reviewer and security get the issue path and the base branch, **never** 
    `{"issue": "<path>", "files": ["src/...", "test/..."]}`.
    The write opens an approval prompt: **that approval is the go**. Refused → stop.
 3. **Build.** `builder` with the issue path, the plan and the security requirements.
-4. **Verify.** `verity`. On FAIL → back to `builder` with the findings.
+4. **Verify.** `verifier`. On FAIL → back to `builder` with the findings.
 5. **Review.** `reviewer` and `security` in parallel. On FAIL → `builder` with the findings, then
    **restart at phase 4**: a new commit voids all earlier verdicts.
 6. **Deliver.** `git push -u origin <branch>` as a single command. The guard refuses unless the three
