@@ -50,3 +50,14 @@ Copier `.claude/`, `scripts/`, `.github/`, `CLAUDE.md`, puis réécrire un seul 
 [`docs/project-context.md`](docs/project-context.md). Ajuster les listes blanches dans `policy.json`.
 
 Demande de départ : [issues/001-webhook-leads.md](issues/001-webhook-leads.md). Node 22 ou plus, aucune dépendance.
+
+## Voir les agents en direct
+
+Dans un deuxième terminal, depuis le dossier du repo :
+
+```bash
+node scripts/watch.js
+```
+
+Chaque action d'agent s'affiche : `✔` permise par le garde, `✖ BLOQUÉ` avec la raison, et les verdicts.
+La vue lit seulement `.work/audit.log`; elle montre les actions, pas le raisonnement.
