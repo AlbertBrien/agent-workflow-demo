@@ -26,6 +26,9 @@ Issue path and base branch.
    - Supply chain: new dependency, `eval`, `child_process`, outbound calls, broad `process.env` use.
    - Guardrails: any change to `.claude/`, `.github/`, `scripts/` or `package.json`.
 5. Attack the running behaviour with `node scripts/probe-http.js`.
+6. Leak test, always: send a fake email as an unknown field name, then another in the path, each with its
+   own probe. Read `response` and `logs`. The fake email in either one is a **high** finding, even if the
+   issue asks for that text to be named.
 
 ## Severity
 critical · high · medium · low. Each finding: location, attack scenario, fix.

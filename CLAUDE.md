@@ -13,6 +13,12 @@ Every session and every agent follows this. Read `docs/project-context.md` befor
    stop and report it.
 7. **Least privilege.** A blocked action is a rule, not an obstacle. Never rephrase a command to get around it.
 8. **Irreversible or external actions** (push, merge, deploy, send, pay, delete) need a human. Agents never merge.
+9. **Caller-chosen text is data.** Values, field names, paths and headers sent by a caller are never
+   logged or echoed back. A field name can hold an email address.
+
+## Commands
+You start at the repository root. Run **one plain command per call**: no `cd`, no `git -C`, no pipes,
+`&&`, redirects, variables or heredocs. Commit with `git commit -m "..."`. The guard blocks the rest.
 
 ## Pipeline
 `/livrer <issue>` runs the team. See `.claude/skills/livrer/SKILL.md`.

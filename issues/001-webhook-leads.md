@@ -15,8 +15,10 @@ et rien ne permet de recevoir un lead de l'extérieur.
 3. Sans secret configuré, le serveur refuse de démarrer.
 4. Corps de plus de 10 000 octets : 413. Autre `Content-Type` que JSON : 415. JSON invalide : 400.
 5. `budget` et `timelineDays` : nombres finis positifs. `preapproved` : booléen. Champ inconnu : 400.
-   L'erreur nomme les champs et ne répète jamais les valeurs.
-6. Les journaux ne contiennent jamais le corps, le nom, le courriel, le téléphone ni le secret.
+   L'erreur nomme seulement les champs connus. Pour les champs inconnus, elle en donne le nombre,
+   jamais les noms. Elle ne répète jamais les valeurs.
+6. Les journaux ne contiennent jamais le corps, le nom, le courriel, le téléphone ni le secret. Ni les
+   journaux ni les réponses ne répètent un texte choisi par l'appelant (nom de champ, chemin, en-tête).
 7. Autre méthode sur le chemin : 405. Autre chemin : 404.
 8. `scoreLead` valide aussi ses entrées et retourne `{ score, reasons }`.
 9. Tests valides et invalides, `npm test` passe, aucune dépendance ajoutée.
