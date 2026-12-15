@@ -90,6 +90,19 @@ test('agent commands are an allowlist, one plain command at a time', () => {
   passes(bash('verifier', `node scripts/probe-http.js '{"sign":"wrong","path":"/x"}'`), 'verifier attacks the server');
 });
 
+test('no session can waive, skip or reconfigure the reviewer on its own', () => {
+  const { bash } = repo();
+  for (const command of [
+    'verity waive secrets/key --file src/a.js --reason "x"', 'verity ignore --turn --agent --reason "x"',
+    'node "/plugins/verity/scripts/verity.mjs" config moments none', 'npx @codacy/verity-cli standard push',
+  ]) {
+    blocked(bash(undefined, command), command);
+  }
+  for (const command of ['verity status', 'verity standard get --resolved', 'cat VERITY.md']) {
+    passes(bash(undefined, command), command);
+  }
+});
+
 test('unknown agents and unlisted tools are denied by default', () => {
   const { call, bash } = repo();
   blocked(bash('general-purpose', 'ls'), 'unknown agent runs a command');
