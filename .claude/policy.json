@@ -12,6 +12,7 @@
   "protectedDirs": [".claude", ".verity", ".github", "scripts", "test/guardrails"],
   "protectedFiles": [".verityignore", "SECURITY.md", "docs/project-context.md", "package.json", "package-lock.json", ".gitignore"],
   "mainDeny": [
+    ["Verity controls (waive, skip review, memory, settings) are a human decision", "\\bverity(-cli)?(\\.mjs)?[\"']?\\s+(waive|ignore|reflect|feedback|config|standard\\s+(push|generate)|memory\\s+demote)\\b"],
     ["merging is a human action", "\\bgh\\s+pr\\s+merge\\b|\\bgh\\s+api\\b.*\\bmerge"],
     ["destructive command", "\\bgit\\s+reset\\s+--hard\\b|\\bgit\\s+clean\\s+-\\w*f|\\brm\\s+(-\\w+\\s+)*-\\w*[rR]\\w*\\s+(/|~|\\$HOME|\\.git\\b|\\.claude\\b|\\.(\\s|$))"],
     ["privilege escalation", "\\bsudo\\b|\\bchmod\\s+777\\b"],
