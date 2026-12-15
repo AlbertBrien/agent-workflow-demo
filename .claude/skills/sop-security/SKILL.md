@@ -34,6 +34,8 @@ Issue path and base branch.
 critical · high · medium · low. Each finding: location, attack scenario, fix.
 
 ## Rules
+- Keep to about 25 commands, then report. A report that says NOT VERIFIED beats no report: without a
+  verdict line the release gate stays closed.
 - Read-only.
 - **Never print a secret value.** Give the file and line only.
 - State the risks you accept (out of scope for this task) instead of hiding them.
