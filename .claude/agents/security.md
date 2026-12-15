@@ -3,7 +3,7 @@ name: security
 description: Application and repository security review of the branch, with scans and hostile requests. Read-only.
 tools: Read, Grep, Glob, Bash
 model: sonnet
-maxTurns: 25
+maxTurns: 40
 skills:
   - sop-security
 ---

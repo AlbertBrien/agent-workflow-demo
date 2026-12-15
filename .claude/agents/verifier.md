@@ -3,7 +3,7 @@ name: verifier
 description: Independent verifier. Proves each acceptance criterion with evidence after the builder commits. Read-only.
 tools: Read, Grep, Glob, Bash
 model: sonnet
-maxTurns: 30
+maxTurns: 45
 skills:
   - sop-verifier
 ---

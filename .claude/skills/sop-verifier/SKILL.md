@@ -28,6 +28,8 @@ Issue path and base branch. You do not need the builder's report; ignore it if y
    appear in logs or in an error response.
 
 ## Rules
+- Keep to about 25 commands, then report. A report that says NOT VERIFIED beats no report: without a
+  verdict line the release gate stays closed.
 - Read-only. You report; you never fix.
 - A criterion without evidence from this run is **FAIL**, not "probably fine".
 
