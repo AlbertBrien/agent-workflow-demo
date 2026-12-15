@@ -66,7 +66,7 @@ jobs:
           APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'guardrails-approved') }}
         run: |
           changed=$(git diff --name-only "origin/$BASE...HEAD" \
-            | grep -Ei '(^|/)(\.claude/|CLAUDE\.md$)|^(\.github/|scripts/|test/guardrails/|SECURITY\.md$|docs/project-context\.md$|package(-lock)?\.json$|\.gitignore$)' || true)
+            | grep -Ei '(^|/)(\.claude/|\.verity/|\.verityignore$|CLAUDE\.md$)|^(\.github/|scripts/|test/guardrails/|SECURITY\.md$|docs/project-context\.md$|package(-lock)?\.json$|\.gitignore$)' || true)
           if [ -n "$changed" ] && [ "$APPROVED" != "true" ]; then
             echo "Guardrail files changed without the 'guardrails-approved' label:"
             echo "$changed"

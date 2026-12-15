@@ -10,7 +10,7 @@ Deux surfaces : **les agents** qui écrivent le code, et **le code** qu'ils écr
 | Un agent lance une commande dangereuse | Liste blanche : une commande simple à la fois, par agent | `agent commands are an allowlist` |
 | Un agent assouplit ses propres règles | Fichiers garde-fous en écriture humaine seulement, plus un job CI qui exige un label | `no agent can loosen its own rules` |
 | Le travail déborde de la tâche | Portée approuvée par un humain, appliquée à chaque écriture | `only inside the approved scope` |
-| « C'est testé » sans preuve | Verity refait la preuve, sans lire le rapport du builder | rapport de Verity |
+| « C'est testé » sans preuve | Verifier refait la preuve, sans lire le rapport du builder | rapport de Verifier |
 | Du code non vérifié est poussé | Trois PASS exigés sur le commit exact, écrits par un hook | `release gate` |
 | Merge sans humain | `gh pr merge` bloqué, `main` protégée sur GitHub | `cannot force, merge, or forge` |
 
@@ -19,6 +19,10 @@ Les tests nommés sont dans `test/guardrails/`. Chaque appel d'outil est journal
 ## Le code produit
 Règles « sécuritaire par défaut » dans le SOP du builder, liste de contrôle et requêtes hostiles dans
 celui de l'agent security, puis CI : tests, recherche de secrets (historique inclus, gitleaks), `npm audit`.
+
+## Tiers externe
+Verity (Codacy), s'il est connecté, reçoit du code, des demandes et des commandes. Les fichiers en forme de
+secret sont exclus par l'outil, mais un secret tapé dans une commande peut partir. Détails dans son README.
 
 ## Limites honnêtes
 - Le hook et les règles de permission comparent des motifs. Ce ne sont pas des frontières étanches.

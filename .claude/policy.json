@@ -1,6 +1,6 @@
 {
   "harmlessTools": ["TodoWrite", "Skill", "ToolSearch", "SubagentHandback"],
-  "gateAgents": ["verity", "reviewer", "security"],
+  "gateAgents": ["verifier", "reviewer", "security"],
   "secretPaths": [
     "(^|/)\\.env(?!\\.example$)[^/]*$",
     "\\.(pem|key|p12|pfx)$",
@@ -9,8 +9,8 @@
     "(^|/)\\.config/gh(/|$)",
     "(^|/)\\.(npmrc|netrc)$"
   ],
-  "protectedDirs": [".claude", ".github", "scripts", "test/guardrails"],
-  "protectedFiles": ["SECURITY.md", "docs/project-context.md", "package.json", "package-lock.json", ".gitignore"],
+  "protectedDirs": [".claude", ".verity", ".github", "scripts", "test/guardrails"],
+  "protectedFiles": [".verityignore", "SECURITY.md", "docs/project-context.md", "package.json", "package-lock.json", ".gitignore"],
   "mainDeny": [
     ["merging is a human action", "\\bgh\\s+pr\\s+merge\\b|\\bgh\\s+api\\b.*\\bmerge"],
     ["destructive command", "\\bgit\\s+reset\\s+--hard\\b|\\bgit\\s+clean\\s+-\\w*f|\\brm\\s+(-\\w+\\s+)*-\\w*[rR]\\w*\\s+(/|~|\\$HOME|\\.git\\b|\\.claude\\b|\\.(\\s|$))"],
@@ -36,7 +36,7 @@
       "bash": ["@tests", "@probes", "@gitRead", "@gitWrite", "@ls"],
       "bashHelp": "npm test, node --test, node scripts/probe*.js, git status|diff|log|show, git add <files>, git commit -m, git switch -c feat/x, ls"
     },
-    "verity": {
+    "verifier": {
       "tools": ["Read", "Grep", "Glob", "Bash"],
       "write": [],
       "bash": ["@tests", "@probes", "@gitRead", "@ls"],
