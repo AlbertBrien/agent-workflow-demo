@@ -1,0 +1,66 @@
+{
+  "harmlessTools": ["TodoWrite", "Skill", "ToolSearch", "SubagentHandback"],
+  "gateAgents": ["verity", "reviewer", "security"],
+  "secretPaths": [
+    "(^|/)\\.env(?!\\.example$)[^/]*$",
+    "\\.(pem|key|p12|pfx)$",
+    "(^|/)id_(rsa|ed25519|ecdsa)[^/]*$",
+    "(^|/)\\.(ssh|aws|gnupg)(/|$)",
+    "(^|/)\\.config/gh(/|$)",
+    "(^|/)\\.(npmrc|netrc)$"
+  ],
+  "protectedDirs": [".claude", ".github", "scripts", "test/guardrails"],
+  "protectedFiles": ["SECURITY.md", "docs/project-context.md", "package.json", "package-lock.json", ".gitignore"],
+  "mainDeny": [
+    ["merging is a human action", "\\bgh\\s+pr\\s+merge\\b|\\bgh\\s+api\\b.*\\bmerge"],
+    ["destructive command", "\\bgit\\s+reset\\s+--hard\\b|\\bgit\\s+clean\\s+-\\w*f|\\brm\\s+(-\\w+\\s+)*-\\w*[rR]\\w*\\s+(/|~|\\$HOME|\\.git\\b|\\.claude\\b|\\.(\\s|$))"],
+    ["privilege escalation", "\\bsudo\\b|\\bchmod\\s+777\\b"],
+    ["remote script execution", "\\b(curl|wget)\\b.*\\|\\s*(ba|z)?sh\\b"],
+    ["nested shell hides commands from the guard", "\\b(ba|z)?sh\\s+-c\\b|\\beval\\b"],
+    ["skips safety checks", "--no-verify\\b"],
+    ["publishing or deploying is a human action", "\\bnpm\\s+publish\\b|\\bvercel\\b.*--prod|\\brailway\\s+up\\b"]
+  ],
+  "unknownAgent": { "tools": ["Read", "Grep", "Glob"], "write": [], "bash": [], "bashHelp": "none" },
+  "agents": {
+    "researcher": {
+      "tools": ["Read", "Grep", "Glob", "WebSearch", "WebFetch"],
+      "write": [],
+      "bash": [],
+      "bashHelp": "none",
+      "webDomains": ["nodejs.org", "developer.mozilla.org", "docs.github.com", "docs.npmjs.com", "owasp.org", "cheatsheetseries.owasp.org", "developers.facebook.com", "code.claude.com"]
+    },
+    "builder": {
+      "tools": ["Read", "Grep", "Glob", "Edit", "Write", "Bash"],
+      "write": ["src/", "test/"],
+      "needsScope": true,
+      "bash": ["@tests", "@probes", "@gitRead", "@gitWrite", "@ls"],
+      "bashHelp": "npm test, node --test, node scripts/probe*.js, git status|diff|log|show, git add <files>, git commit -m, git switch -c feat/x, ls"
+    },
+    "verity": {
+      "tools": ["Read", "Grep", "Glob", "Bash"],
+      "write": [],
+      "bash": ["@tests", "@probes", "@gitRead", "@ls"],
+      "bashHelp": "npm test, node --test, node scripts/probe*.js, git status|diff|log|show, ls"
+    },
+    "reviewer": {
+      "tools": ["Read", "Grep", "Glob", "Bash"],
+      "write": [],
+      "bash": ["@tests", "@gitRead", "@ls"],
+      "bashHelp": "npm test, node --test, git status|diff|log|show, ls"
+    },
+    "security": {
+      "tools": ["Read", "Grep", "Glob", "Bash"],
+      "write": [],
+      "bash": ["@tests", "@probes", "@scans", "@gitRead", "@ls"],
+      "bashHelp": "npm test, npm audit, node scripts/scan-secrets.js, node scripts/probe*.js, git status|diff|log|show, ls"
+    }
+  },
+  "bashGroups": {
+    "tests": ["^npm test$", "^node --test( test/[\\w./-]+)*$"],
+    "probes": ["^node scripts/probe\\.js src/[\\w./-]+ \\w+( '.*')?$", "^node scripts/probe-http\\.js( '\\{.*\\}')?$"],
+    "scans": ["^node scripts/scan-secrets\\.js( --history)?$", "^npm audit( --audit-level=\\w+)?( --json)?$"],
+    "gitRead": ["^git (status|diff|log|show)( [\\w./~^:=@%,'\"-]+)*$"],
+    "gitWrite": ["^git add( (?!-)[\\w./-]+)+$", "^git commit( -m (\"[^\"]*\"|'[^']*'))+$", "^git (switch -c|switch|checkout -b) (feat|fix)/[\\w.-]+$"],
+    "ls": ["^ls( -[a-zA-Z1]+)*( (?!-)[\\w./-]+)*$"]
+  }
+}
