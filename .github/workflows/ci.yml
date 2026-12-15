@@ -65,7 +65,9 @@ jobs:
           BASE: ${{ github.base_ref }}
           APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'guardrails-approved') }}
         run: |
-          changed=$(git diff --name-only "origin/$BASE...HEAD" \
+          # Separate lines on purpose: if git fails, the job must fail, not pass with an empty list.
+          files=$(git diff --name-only "origin/$BASE...HEAD")
+          changed=$(printf '%s\n' "$files" \
             | grep -Ei '(^|/)(\.claude/|\.verity/|\.verityignore$|CLAUDE\.md$)|^(\.github/|scripts/|test/guardrails/|SECURITY\.md$|docs/project-context\.md$|package(-lock)?\.json$|\.gitignore$)' || true)
           if [ -n "$changed" ] && [ "$APPROVED" != "true" ]; then
             echo "Guardrail files changed without the 'guardrails-approved' label:"
