@@ -52,7 +52,6 @@ jobs:
       - run: npm audit --audit-level=high
 
   guardrails:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -61,6 +60,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: A PR that changes the rules needs a human label
+        if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.base_ref }}
           APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'guardrails-approved') }}
