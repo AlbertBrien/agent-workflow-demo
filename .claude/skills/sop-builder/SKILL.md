@@ -29,6 +29,8 @@ Issue path, approved plan, and `.work/scope.json` (the files you may change).
 - Limit size and time before buffering or parsing.
 - Fail closed: no secret configured means the service refuses to start.
 - Errors are generic and never echo input. Logs never contain body, personal data or secrets.
+- Only names from your own allowlist may appear in errors or logs. For unknown fields report the count,
+  never the name. Never log the requested path or a header value.
 - No `eval`, `child_process`, outbound network calls or new dependency unless the issue requires it.
 - Secrets come from the environment. Tests generate theirs with `crypto.randomBytes`.
 
